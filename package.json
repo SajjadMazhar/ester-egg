@@ -1,0 +1,23 @@
+{
+  "name": "creator-egg",
+  "version": "1.0.0",
+  "description": "Retro handheld-RPG style 'creator' easter egg for any web app. Dependency-free.",
+  "main": "creator-egg.js",
+  "types": "creator-egg.d.ts",
+  "files": [
+    "creator-egg.js",
+    "creator-egg.d.ts",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "bash test/run.sh"
+  },
+  "keywords": [
+    "easter-egg",
+    "pixel-art",
+    "retro",
+    "credits"
+  ],
+  "author": "Sajjad",
+  "license": "UNLICENSED"
+}

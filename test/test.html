@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>RUNNING</title><style>.cegg-backdrop{transition:none!important}</style></head>
+<body>
+<h1 data-creator-egg>Logo</h1>
+<input id="field">
+<script>
+  // Deterministic clock: animation frames are pumped by hand.
+  var queue = [], now = 0;
+  window.requestAnimationFrame = function (f) { queue.push(f); return queue.length; };
+  window.cancelAnimationFrame = function () {};
+  function pump(sec) {
+    for (var i = 0; i < Math.round(sec * 60); i++) {
+      now += 1000 / 60;
+      var cur = queue; queue = [];
+      cur.forEach(function (f) { f(now); });
+    }
+  }
+  function key(k, type, target) {
+    (target || window).dispatchEvent(new KeyboardEvent(type || 'keydown', { key: k, bubbles: true, composed: true }));
+  }
+  function typeKeys(str, target) { for (var ch of str) key(ch, 'keydown', target); }
+  function next() { key(' '); pump(0.05); }
+  function finishLine() { next(); pump(0.05); next(); pump(0.3); }
+</script>
+<script src="../creator-egg.js"></script>
+<script>
+  var results = [], failed = 0;
+  function check(name, ok) { results.push((ok ? 'ok   ' : 'FAIL ') + name); if (!ok) failed++; }
+  function st() { return CreatorEgg._state() || {}; }
+  try {
+    CreatorEgg.config({ sound: false, timeOfDay: 'day' });
+
+    // --- desktop trigger
+    typeKeys('sajjad ', document.getElementById('field'));
+    check('typing in a text field does not open', !CreatorEgg.isOpen());
+    typeKeys('hello ', document.body);
+    check('wrong word does not open', !CreatorEgg.isOpen());
+    typeKeys('sajjad ', document.body);
+    check('secret word + Space opens', CreatorEgg.isOpen());
+    key('Escape'); pump(1);
+    check('Esc closes and removes the overlay', !CreatorEgg.isOpen() && !document.querySelector('.cegg-backdrop'));
+
+    // --- mobile tap trigger
+    var logo = document.querySelector('[data-creator-egg]');
+    for (var i = 0; i < 6; i++) logo.click();
+    check('6 taps do not open', !CreatorEgg.isOpen());
+    logo.click();
+    check('7th tap opens', CreatorEgg.isOpen());
+    key('Escape'); pump(1);
+
+    // --- story flow
+    showCreatorEgg();
+    pump(5);
+    check('intro ends in dialog', st().phase === 'talk' && st().line === 'Oh! A wild user appeared!');
+    for (i = 0; i < 4; i++) finishLine();
+    check('question appears with choices', st().line === 'Want to look around?' && st().choices.join() === 'EXPLORE,BYE');
+    key('ArrowDown'); key('ArrowDown', 'keyup');
+    check('arrow moves choice cursor', st().choice === 1);
+    key('ArrowUp'); key('ArrowUp', 'keyup');
+    next();
+    check('EXPLORE starts explore mode', st().phase === 'roam' && st().player);
+
+    // --- walking + collision
+    var y0 = st().player.y;
+    key('ArrowLeft'); pump(0.3); key('ArrowLeft', 'keyup');
+    var x1 = st().player.x;
+    check('player walks left', x1 < 112);
+    key('ArrowUp'); pump(3); key('ArrowUp', 'keyup');
+    check('player walks up but is stopped by obstacles', st().player.y < y0 && st().player.y > 140);
+
+    // --- talk to VEERA from explore mode (stand below the robot, face up)
+    var p = CreatorEgg._state();
+    CreatorEgg.close(); pump(1);
+
+    showCreatorEgg(); pump(5);
+    for (i = 0; i < 4; i++) finishLine();
+    next();                                   // EXPLORE
+    // walk right toward the road centre then up to VEERA
+    key('ArrowRight'); pump(0.15); key('ArrowRight', 'keyup');
+    key('ArrowUp'); pump(1.5); key('ArrowUp', 'keyup');
+    next();
+    check('A in front of VEERA starts her line', st().phase === 'talk' && /Beep boop/.test(st().line));
+    finishLine();
+    check('after the line we are back exploring', st().phase === 'roam');
+
+    // --- goodbye -> ending -> credits
+    CreatorEgg.close(); pump(1);
+    showCreatorEgg(); pump(5);
+    for (i = 0; i < 4; i++) finishLine();
+    key('ArrowDown'); key('ArrowDown', 'keyup');
+    next();                                   // BYE
+    check('BYE shows goodbye line', st().line === 'Thanks for using my app. Bye!');
+    finishLine();
+    check('ending plays', st().phase === 'ending');
+    pump(1.0);
+    check('Sajjad rides VEERA', st().riding === true);
+    pump(4);
+    check('credits roll after VEERA drives off', st().phase === 'credits');
+    pump(1); next(); pump(1);
+    check('A on credits closes everything', !CreatorEgg.isOpen() && !document.querySelector('.cegg-backdrop'));
+
+    // --- options
+    CreatorEgg.config({ link: 'https://example.com', credits: { app: 'Demo' } });
+    showCreatorEgg(); pump(5);
+    for (i = 0; i < 4; i++) finishLine();
+    check('link adds a MY WORK choice', st().choices.join() === 'EXPLORE,MY WORK,BYE');
+    check('credits merge keeps role', CreatorEgg.config().credits.role === 'Creator & Developer' && CreatorEgg.config().credits.app === 'Demo');
+    key('Escape'); pump(1);
+    CreatorEgg.config({ timeOfDay: 'night' });
+    showCreatorEgg(); pump(0.1);
+    check('timeOfDay option is used', st().tod === 'night');
+    key('Escape'); pump(1);
+  } catch (e) {
+    results.push('FAIL exception: ' + e.message); failed++;
+  }
+  document.title = (failed ? 'FAILED ' + failed : 'PASSED') + ' | ' + results.join(' | ');
+</script>
+</body>
+</html>
