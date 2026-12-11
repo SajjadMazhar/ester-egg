@@ -83,6 +83,24 @@
     check('A in front of VEERA starts her line', st().phase === 'talk' && /Beep boop/.test(st().line));
     finishLine();
     check('after the line we are back exploring', st().phase === 'roam');
+    var SAJ = { x: 88, y: 135 };   // where Sajjad stands
+    // talk to Sajjad: walk back next to him
+    CreatorEgg._teleport(SAJ.x + 18, SAJ.y, 'left'); pump(0.05); next();
+    check('talking to Sajjad starts a chat', st().phase === 'talk' && /came back to talk/.test(st().line));
+    finishLine();
+    check('chat menu has topics', st().choices && st().choices.join() === 'ABOUT YOU,TECH STACK,TELL A JOKE,FUN FACT,KEEP EXPLORING,BYE');
+    next(); key('ArrowDown'); key('ArrowDown'); next();  // finish typing, then TELL A JOKE
+    check('joke setup line', /dark mode/.test(st().line));
+    finishLine();
+    check('joke punchline', /attracts bugs/.test(st().line));
+    finishLine();
+    check('back to the menu after a topic', st().choices && st().choices.length === 6);
+    next(); for (i = 0; i < 4; i++) key('ArrowDown');    // KEEP EXPLORING
+    next();
+    check('KEEP EXPLORING returns to roam', st().phase === 'roam');
+    CreatorEgg._teleport(SAJ.x + 18, SAJ.y, 'left'); pump(0.05); next();
+    check('second chat uses a new greeting', /Hey again/.test(st().line));
+    key('Escape'); pump(1);
 
     // --- goodbye -> ending -> credits
     CreatorEgg.close(); pump(1);
@@ -99,6 +117,46 @@
     check('credits roll after VEERA drives off', st().phase === 'credits');
     pump(1); next(); pump(1);
     check('A on credits closes everything', !CreatorEgg.isOpen() && !document.querySelector('.cegg-backdrop'));
+
+    // --- Sajjad's lab
+    CreatorEgg.config({ profiles: { github: 'https://github.com/example', linkedin: '', email: 'me@example.com' } });
+    var opened = [];
+    window.open = function (u) { opened.push(u); return null; };
+    showCreatorEgg(); pump(5);
+    for (i = 0; i < 4; i++) finishLine();
+    next();                                   // EXPLORE
+    CreatorEgg._teleport(114, 80, 'up');
+    key('ArrowUp'); pump(0.4); key('ArrowUp', 'keyup'); pump(0.6);
+    check('walking into the garage enters the lab', st().map === 'lab' && st().phase === 'roam');
+    CreatorEgg._teleport(63, 62, 'up'); next();
+    check('desk PC offers the GitHub link', /GitHub is open: github.com\/example/.test(st().line) && st().choices.join() === 'OPEN,BACK');
+    finishLine();
+    check('OPEN opens the GitHub URL', opened[0] === 'https://github.com/example' && st().phase === 'roam');
+    CreatorEgg._teleport(184, 48, 'up'); next();
+    check('empty LinkedIn shows a fallback line', st().line && !st().choices && /sticky notes/.test(st().line));
+    finishLine();
+    CreatorEgg._teleport(24, 191, 'up'); next();
+    check('mail tray offers email', /me@example.com/.test(st().line) && st().choices[0] === 'WRITE');
+    next(); pump(0.05); next();
+    check('WRITE opens mailto', opened[1] === 'mailto:me@example.com');
+    CreatorEgg._teleport(170, 172, 'down'); pump(0.05); next();
+    check('kanban board has a line', /TODO: fix bugs/.test(st().line));
+    finishLine();
+    CreatorEgg._teleport(172, 140, 'up'); pump(0.05); next();
+    check('second desk shows passing tests', /128 passed/.test(st().line));
+    finishLine();
+    CreatorEgg._teleport(112, 276, 'down');
+    key('ArrowDown'); pump(0.5); key('ArrowDown', 'keyup'); pump(0.6);
+    check('door mat leads back outside', st().map === 'street' && st().player.y < 90);
+    key('Escape'); pump(1);
+    CreatorEgg.config({ profiles: { email: ['a@example.com', 'b@example.com'] } });
+    showCreatorEgg(); pump(5);
+    for (i = 0; i < 4; i++) finishLine();
+    next(); CreatorEgg._teleport(114, 80, 'up');
+    key('ArrowUp'); pump(0.4); key('ArrowUp', 'keyup'); pump(0.6);
+    CreatorEgg._teleport(24, 191, 'up'); next();
+    check('two emails give EMAIL 1 / EMAIL 2 choices', st().choices && st().choices.join() === 'EMAIL 1,EMAIL 2,BACK');
+    key('Escape'); pump(1);
 
     // --- options
     CreatorEgg.config({ link: 'https://example.com', credits: { app: 'Demo' } });

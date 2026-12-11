@@ -41,9 +41,46 @@
     ],
     question: 'Want to look around?',          // null/'' skips the choice + explore mode
     goodbye: { text: 'Thanks for using my app. Bye!', pose: 'wave' },
+    // what Sajjad says when you walk up and talk to him while exploring
+    chat: {
+      greetings: ['Hey again! What can I do for you?', "Oh hi! You're still here? Nice!", 'Welcome back, explorer!',
+        'Need something? I have time. My code is compiling.', 'Hello! Watch out for VEERA, she drives fast.'],
+      about: [
+        ["I'm Sajjad, a software developer.", 'I like turning ideas into apps that people actually use.'],
+        ['I build web apps by day...', '...and tinker with robots like VEERA by night.'],
+        ['I made this whole game as a tiny surprise.', "If you found it, you're officially a curious person!"]
+      ],
+      stack: [
+        ['Mostly JavaScript and TypeScript.', 'React on the front, Node.js on the back.'],
+        ['Python when I need data, scripts or a robot brain.', 'Git for everything. Coffee for everything else.'],
+        ['Linux on my machines, VS Code on my screen.', 'And a rubber duck for the hard bugs.']
+      ],
+      jokes: [
+        ['Why do programmers prefer dark mode?', 'Because light attracts bugs!'],
+        ['There are 10 kinds of people...', "Those who know binary and those who don't."],
+        ['A SQL query walks into a bar, sees two tables...', '...and asks: "Can I JOIN you?"'],
+        ["My code doesn't have bugs.", 'It has surprise features.'],
+        ['I would tell you a UDP joke...', "...but you might not get it."],
+        ['How do you comfort a JavaScript bug?', 'You console it.']
+      ],
+      facts: [
+        'This whole game is one JavaScript file. Not a single image!',
+        'Every pixel you see is drawn by code, one rectangle at a time.',
+        'The music is played live by your browser. Press M to mute it.',
+        "There's a bug running around my lab. Try to catch it!",
+        'Come back at night. The street lights up and so does VEERA.',
+        'VEERA blinks her headlights when she is happy. So, always.'
+      ]
+    },
     link: '',                                   // optional URL -> adds a choice that opens it
     linkLabel: 'MY WORK',
     credits: { role: 'Creator & Developer', app: '', version: '', website: '', email: '' },
+    profiles: {                                 // links found inside the lab
+      github: 'https://github.com/SajjadMazhar',
+      linkedin: 'https://www.linkedin.com/in/sajjadmazhar',
+      website: 'https://sajjadmazhar.github.io/portfolio_v2.0/',
+      email: ['sajjadmazharjr@gmail.com', 'mazharsajjad686@gmail.com']
+    },
     timeOfDay: 'auto',                          // 'auto' | 'day' | 'evening' | 'night'
     sound: true,
     music: true,
@@ -94,6 +131,11 @@
     var words = text.split(' '), lines = [], cur = '';
     for (var i = 0; i < words.length; i++) {
       var w = words[i];
+      while (w.length > maxChars) {
+        if (cur) { lines.push(cur); cur = ''; }
+        lines.push(w.slice(0, maxChars)); w = w.slice(maxChars);
+      }
+      if (!w) continue;
       if (!cur) cur = w;
       else if ((cur + ' ' + w).length <= maxChars) cur += ' ' + w;
       else { lines.push(cur); cur = w; }
@@ -316,6 +358,265 @@
   var BUILDING = { x: 36, y: 0, w: 168, h: 80 };
   var bgCache = null;
 
+  // ---------------------------------------------------------------- Sajjad's lab (interior map)
+  var BUILDING_PARTS = [{ x: 36, y: 0, w: 68, h: 80 }, { x: 140, y: 0, w: 64, h: 80 }, { x: 104, y: 0, w: 36, h: 54 }];
+  var LAB = {
+    walls: [{ x: 0, y: 0, w: 240, h: 60 }, { x: 0, y: 0, w: 8, h: 320 }, { x: 232, y: 0, w: 8, h: 320 },
+      { x: 0, y: 300, w: 100, h: 20 }, { x: 140, y: 300, w: 100, h: 20 }],
+    shelf: { x: 10, y: 14, w: 32, h: 60 },
+    desk: { x: 50, y: 50, w: 42, h: 28 },
+    screen: { x: 100, y: 8, w: 56, h: 52 },
+    board: { x: 168, y: 8, w: 50, h: 52 },
+    rack: { x: 212, y: 60, w: 20, h: 58 },
+    dock: { x: 96, y: 96, w: 48, h: 40 },
+    kanban: { x: 148, y: 198, w: 58, h: 14 },
+    codeDesk: { x: 158, y: 134, w: 44, h: 22 },
+    coffee: { x: 10, y: 100, w: 22, h: 24 },
+    bugArea: { x: 64, y: 252, w: 112, h: 30 },
+    mail: { x: 18, y: 186, w: 28, h: 22 },
+    arcade: { x: 180, y: 232, w: 22, h: 30 },
+    beanbag: { x: 28, y: 236, w: 26, h: 18 },
+    plants: [{ x: 12, y: 268, w: 16, h: 22 }, { x: 212, y: 268, w: 16, h: 22 }],
+    clock: { cx: 73, cy: 11 }
+  };
+  var labCache = null;
+  function labName() { return cfg.name.toUpperCase() + "'S LAB"; }
+
+  function buildLab() {
+    var cv = makeCanvas(W, H), c = cv.getContext('2d'), r = rng(77), x, y, i;
+    // floor tiles
+    for (y = 60; y < 300; y += 16) for (x = 8; x < 232; x += 16) {
+      R(c, x, y, 16, 16, (((x - 8) / 16 + (y - 60) / 16) % 2) ? '#d9d1c1' : '#cfc6b4');
+      R(c, x, y, 16, 1, '#bfb6a3'); R(c, x, y, 1, 16, '#bfb6a3');
+    }
+    // back wall: wallpaper + wood wainscot
+    R(c, 0, 0, W, 60, '#e8dfcc');
+    for (x = 0; x < W; x += 12) R(c, x, 0, 1, 42, '#ddd2bc');
+    R(c, 0, 42, W, 18, '#a8865c'); R(c, 0, 42, W, 2, '#c8a676'); R(c, 0, 58, W, 2, '#6e5236');
+    for (x = 6; x < W; x += 16) R(c, x, 46, 1, 10, '#8e6e48');
+    R(c, 8, 60, 224, 3, 'rgba(0,0,0,0.12)');
+    // side + bottom walls, door mat
+    R(c, 0, 0, 8, H, '#5a4636'); R(c, 6, 0, 2, H, '#7a6250'); R(c, 232, 0, 8, H, '#5a4636'); R(c, 232, 0, 2, H, '#7a6250');
+    R(c, 0, 300, 100, 7, '#5a4636'); R(c, 140, 300, 100, 7, '#5a4636'); R(c, 0, 300, 100, 1, '#7a6250'); R(c, 140, 300, 100, 1, '#7a6250');
+    R(c, 102, 291, 36, 14, '#6a3020'); R(c, 104, 293, 32, 10, '#a85a3a');
+    for (x = 106; x < 134; x += 4) R(c, x, 295, 2, 6, '#8a4a30');
+    // rug
+    R(c, 68, 154, 104, 84, '#203c66'); R(c, 71, 157, 98, 78, '#3a64a0'); R(c, 76, 162, 88, 68, '#203c66'); R(c, 78, 164, 84, 64, '#4a78b8');
+    for (y = 170; y < 226; y += 10) for (x = 84; x < 160; x += 10) R(c, x, y, 2, 2, '#e8c860');
+    // VEERA's charging dock
+    var dk = LAB.dock;
+    R(c, dk.x, dk.y, dk.w, dk.h, '#3a3f4c'); R(c, dk.x + 2, dk.y + 2, dk.w - 4, dk.h - 4, '#2a2e36');
+    for (x = dk.x; x < dk.x + dk.w; x += 6) { R(c, x, dk.y, 3, 2, '#f0c020'); R(c, x, dk.y + dk.h - 2, 3, 2, '#f0c020'); }
+    for (y = dk.y; y < dk.y + dk.h; y += 6) { R(c, dk.x, y, 2, 3, '#f0c020'); R(c, dk.x + dk.w - 2, y, 2, 3, '#f0c020'); }
+    [[121, 104, 3], [120, 106, 3], [119, 108, 3], [117, 110, 8], [120, 112, 3], [119, 114, 3], [118, 116, 3]].forEach(function (p) { R(c, p[0], p[1], p[2], 2, '#f0c020'); });
+    drawText(c, 'DOCK', 109, 122, '#f0c020');
+    R(c, 113, 89, 14, 8, '#181820'); R(c, 114, 90, 12, 6, '#4a5260');
+    // bookshelf with books + a trophy
+    var s = LAB.shelf;
+    R(c, s.x, s.y, s.w, s.h, '#3a2618'); R(c, s.x + 2, s.y + 2, s.w - 4, s.h - 4, '#5a3820');
+    var bookCols = ['#c84848', '#3a6ae8', '#48a858', '#e8b040', '#8a5ad0', '#e8e8e0', '#2a8a9a'];
+    for (var k = 0; k < 4; k++) {
+      var sy = s.y + 2 + k * 14;
+      R(c, s.x + 2, sy + 12, s.w - 4, 2, '#8a5c34');
+      x = s.x + 3;
+      while (x < s.x + s.w - 5) {
+        var bw = 2 + Math.floor(r() * 3), bh = 7 + Math.floor(r() * 4);
+        if (k === 0 && x > s.x + 18) break;
+        R(c, x, sy + 12 - bh, bw, bh, bookCols[Math.floor(r() * bookCols.length)]);
+        R(c, x, sy + 12 - bh, bw, 1, 'rgba(255,255,255,0.35)');
+        x += bw + (r() < 0.2 ? 1 : 0);
+      }
+    }
+    R(c, s.x + 22, s.y + 6, 6, 4, '#f0c020'); R(c, s.x + 24, s.y + 10, 2, 2, '#c8a018'); R(c, s.x + 22, s.y + 12, 6, 2, '#c8a018');
+    R(c, s.x + 22, s.y + 6, 2, 1, '#fff0a0');
+    R(c, s.x, s.y + s.h, s.w, 2, 'rgba(0,0,0,0.2)');
+    // desk: monitor, keyboard, mouse, mug
+    var d = LAB.desk;
+    R(c, d.x + 8, d.y - 16, 26, 19, '#181820'); R(c, d.x + 10, d.y - 14, 22, 13, '#10202c'); R(c, d.x + 19, d.y + 2, 4, 3, '#303038');
+    R(c, d.x, d.y + 4, d.w, d.h - 4, '#3a2618'); R(c, d.x + 1, d.y + 5, d.w - 2, d.h - 11, '#a8784a'); R(c, d.x + 1, d.y + 5, d.w - 2, 1, '#c8986a');
+    R(c, d.x + 1, d.y + d.h - 6, d.w - 2, 5, '#7a5432'); R(c, d.x + 28, d.y + d.h - 5, 10, 3, '#5a3a20'); R(c, d.x + 32, d.y + d.h - 4, 2, 1, '#c8a676');
+    R(c, d.x + 10, d.y + 8, 20, 5, '#d8d8d8'); R(c, d.x + 11, d.y + 9, 18, 1, '#a8a8a8'); R(c, d.x + 11, d.y + 11, 18, 1, '#a8a8a8');
+    R(c, d.x + 33, d.y + 9, 3, 4, '#d8d8d8');
+    R(c, d.x + 3, d.y + 8, 5, 5, '#e05050'); R(c, d.x + 4, d.y + 8, 3, 1, '#5a3018'); R(c, d.x + 8, d.y + 9, 1, 3, '#e05050');
+    R(c, d.x, d.y + d.h, d.w, 2, 'rgba(0,0,0,0.2)');
+    // wall clock face
+    disc(c, LAB.clock.cx, LAB.clock.cy, 7, '#3a2618'); disc(c, LAB.clock.cx, LAB.clock.cy, 6, '#f8f8f0');
+    [[0, -5], [5, 0], [0, 5], [-5, 0]].forEach(function (p) { R(c, LAB.clock.cx + p[0], LAB.clock.cy + p[1], 1, 1, '#3a2618'); });
+    // wall TV frame + name plaque
+    var sc = LAB.screen;
+    R(c, sc.x, sc.y, sc.w, 36, '#181820'); R(c, sc.x + 2, sc.y + 2, sc.w - 4, 32, '#203040');
+    R(c, sc.x + 4, sc.y + 36, sc.w - 8, 2, 'rgba(0,0,0,0.18)');
+    var nm = labName(), pw = textWidth(nm) + 8;
+    R(c, 128 - pw / 2, 46, pw, 11, '#2a2018'); R(c, 129 - pw / 2, 47, pw - 2, 9, '#4a3a2a');
+    drawText(c, nm, 132 - pw / 2, 48, '#ffe8a0');
+    // cork board with a pinned profile card + sticky notes
+    var bd = LAB.board;
+    R(c, bd.x, bd.y + 2, bd.w, 34, '#6a4428'); R(c, bd.x + 2, bd.y + 4, bd.w - 4, 30, '#c89858');
+    for (i = 0; i < 40; i++) R(c, bd.x + 2 + Math.floor(r() * (bd.w - 4)), bd.y + 4 + Math.floor(r() * 30), 1, 1, '#b08040');
+    R(c, bd.x + 5, bd.y + 8, 24, 21, '#f8f8f0'); R(c, bd.x + 5, bd.y + 8, 24, 5, '#2a66b0');
+    R(c, bd.x + 8, bd.y + 15, 6, 5, '#8a92a4'); R(c, bd.x + 7, bd.y + 21, 8, 5, '#8a92a4');
+    R(c, bd.x + 17, bd.y + 16, 9, 1, '#a0a0a0'); R(c, bd.x + 17, bd.y + 19, 7, 1, '#a0a0a0'); R(c, bd.x + 17, bd.y + 22, 9, 1, '#a0a0a0');
+    R(c, bd.x + 16, bd.y + 7, 2, 2, '#e03030');
+    R(c, bd.x + 33, bd.y + 7, 12, 11, '#f8e870'); R(c, bd.x + 35, bd.y + 10, 8, 1, '#c8b840'); R(c, bd.x + 35, bd.y + 13, 6, 1, '#c8b840'); R(c, bd.x + 38, bd.y + 6, 2, 2, '#3a6ae8');
+    R(c, bd.x + 34, bd.y + 21, 12, 10, '#90e0a0'); R(c, bd.x + 36, bd.y + 24, 8, 1, '#60b070'); R(c, bd.x + 36, bd.y + 27, 5, 1, '#60b070'); R(c, bd.x + 39, bd.y + 20, 2, 2, '#e03030');
+    // server rack
+    var rk = LAB.rack;
+    R(c, rk.x, rk.y - 12, rk.w, rk.h + 12, '#101014'); R(c, rk.x + 2, rk.y - 10, rk.w - 4, rk.h + 8, '#2a2e36');
+    for (y = rk.y - 10; y < rk.y + rk.h - 2; y += 8) { R(c, rk.x + 2, y, rk.w - 4, 1, '#101014'); R(c, rk.x + 10, y + 3, 6, 1, '#3a3f4c'); R(c, rk.x + 10, y + 5, 6, 1, '#3a3f4c'); }
+    R(c, rk.x, rk.y + rk.h, rk.w, 2, 'rgba(0,0,0,0.2)');
+    // kanban whiteboard on a stand
+    var kb = LAB.kanban, ky = kb.y - 30;
+    R(c, kb.x + 6, ky + 34, 2, 12, '#505860'); R(c, kb.x + kb.w - 8, ky + 34, 2, 12, '#505860');
+    R(c, kb.x + 2, kb.y + kb.h - 2, 12, 2, '#3a3f4c'); R(c, kb.x + kb.w - 14, kb.y + kb.h - 2, 12, 2, '#3a3f4c');
+    R(c, kb.x, ky, kb.w, 36, '#8a9098'); R(c, kb.x + 2, ky + 2, kb.w - 4, 32, '#f8f8f4');
+    R(c, kb.x + 21, ky + 3, 1, 30, '#c8c8d0'); R(c, kb.x + 40, ky + 3, 1, 30, '#c8c8d0');
+    R(c, kb.x + 4, ky + 4, 14, 2, '#e05050'); R(c, kb.x + 24, ky + 4, 14, 2, '#e8a030'); R(c, kb.x + 43, ky + 4, 13, 2, '#48a858');
+    [[4, 9, '#f8e870'], [11, 15, '#f8e870'], [4, 22, '#f8b0d0'], [24, 10, '#90d0f8'], [43, 9, '#90e0a0'], [50, 16, '#90e0a0'], [43, 23, '#90e0a0']].forEach(function (n) {
+      R(c, kb.x + n[0], ky + n[1], 7, 6, n[2]); R(c, kb.x + n[0] + 1, ky + n[1] + 2, 5, 1, 'rgba(0,0,0,0.25)');
+    });
+    R(c, kb.x + 2, ky + 34, kb.w - 4, 2, '#606870'); R(c, kb.x + 26, ky + 33, 6, 1, '#3a6ae8'); R(c, kb.x + 34, ky + 33, 4, 1, '#e03030');
+    R(c, kb.x, kb.y + kb.h, kb.w, 2, 'rgba(0,0,0,0.2)');
+    // second desk: laptop, rubber duck, sticker-covered mug, headphones
+    var cd = LAB.codeDesk;
+    R(c, cd.x, cd.y, cd.w, cd.h, '#3a2618'); R(c, cd.x + 1, cd.y + 1, cd.w - 2, cd.h - 7, '#c8a676'); R(c, cd.x + 1, cd.y + 1, cd.w - 2, 1, '#e0c49a');
+    R(c, cd.x + 1, cd.y + cd.h - 6, cd.w - 2, 5, '#8a6a44');
+    R(c, cd.x + 12, cd.y - 8, 20, 13, '#303038'); R(c, cd.x + 13, cd.y - 7, 18, 11, '#0c1418');
+    R(c, cd.x + 11, cd.y + 5, 22, 6, '#a8a8b0'); R(c, cd.x + 13, cd.y + 6, 18, 3, '#606068'); R(c, cd.x + 19, cd.y + 10, 6, 1, '#808088');
+    R(c, cd.x + 3, cd.y + 4, 5, 4, '#f0d020'); R(c, cd.x + 5, cd.y + 1, 4, 4, '#f0d020'); R(c, cd.x + 9, cd.y + 3, 2, 1, '#e88020'); R(c, cd.x + 7, cd.y + 2, 1, 1, '#101010');
+    R(c, cd.x + 3, cd.y + 8, 6, 1, 'rgba(0,0,0,0.25)');
+    R(c, cd.x + 36, cd.y + 3, 5, 6, '#f8f8f8'); R(c, cd.x + 37, cd.y + 4, 2, 2, '#3a6ae8'); R(c, cd.x + 38, cd.y + 6, 2, 2, '#e05050'); R(c, cd.x + 41, cd.y + 4, 1, 3, '#f8f8f8');
+    R(c, cd.x + 34, cd.y + 11, 8, 1, '#202028'); R(c, cd.x + 33, cd.y + 10, 2, 3, '#e03030'); R(c, cd.x + 41, cd.y + 10, 2, 3, '#e03030');
+    R(c, cd.x, cd.y + cd.h, cd.w, 2, 'rgba(0,0,0,0.2)');
+    // coffee counter by the left wall
+    var cf = LAB.coffee;
+    R(c, cf.x, cf.y, cf.w, cf.h, '#3a2618'); R(c, cf.x + 1, cf.y + 1, cf.w - 2, cf.h - 2, '#7a5432'); R(c, cf.x + 1, cf.y + 1, cf.w - 2, 2, '#a8784a');
+    R(c, cf.x + 4, cf.y - 12, 14, 16, '#202028'); R(c, cf.x + 5, cf.y - 11, 12, 4, '#3a3f4c'); R(c, cf.x + 7, cf.y - 5, 8, 2, '#101014');
+    R(c, cf.x + 9, cf.y - 3, 4, 4, '#f8f8f0'); R(c, cf.x + 10, cf.y - 3, 2, 1, '#5a3018');
+    R(c, cf.x + 3, cf.y + 8, cf.w - 6, 1, '#5a3a20'); R(c, cf.x + 3, cf.y + 16, cf.w - 6, 1, '#5a3a20'); R(c, cf.x + cf.w / 2, cf.y + 10, 2, 4, '#c8a676');
+    R(c, cf.x, cf.y + cf.h, cf.w, 2, 'rgba(0,0,0,0.2)');
+    // mail table with letters
+    var ml = LAB.mail;
+    R(c, ml.x, ml.y, ml.w, ml.h, '#3a2618'); R(c, ml.x + 1, ml.y + 1, ml.w - 2, ml.h - 7, '#a8784a'); R(c, ml.x + 1, ml.y + ml.h - 6, ml.w - 2, 5, '#7a5432');
+    R(c, ml.x + 4, ml.y + 3, 20, 10, '#505868'); R(c, ml.x + 6, ml.y + 4, 14, 7, '#f8f8f0'); R(c, ml.x + 8, ml.y + 2, 14, 7, '#e8e8e0');
+    for (i = 0; i < 4; i++) { R(c, ml.x + 8 + i, ml.y + 3 + i, 1, 1, '#b8b8b0'); R(c, ml.x + 21 - i, ml.y + 3 + i, 1, 1, '#b8b8b0'); }
+    R(c, ml.x + 19, ml.y + 3, 2, 2, '#e03030');
+    R(c, ml.x, ml.y + ml.h, ml.w, 2, 'rgba(0,0,0,0.2)');
+    // arcade cabinet
+    var ac = LAB.arcade;
+    R(c, ac.x, ac.y - 14, ac.w, ac.h + 14, '#181820'); R(c, ac.x + 1, ac.y - 13, ac.w - 2, ac.h + 12, '#7a3ad0');
+    R(c, ac.x + 1, ac.y - 13, ac.w - 2, 4, '#f0c020'); drawText(c, 'GO', ac.x + 5, ac.y - 13, '#7a3ad0');
+    R(c, ac.x + 3, ac.y - 8, ac.w - 6, 12, '#101018');
+    R(c, ac.x + 2, ac.y + 6, ac.w - 4, 6, '#5a2aa0'); R(c, ac.x + 6, ac.y + 7, 2, 3, '#e03030'); R(c, ac.x + 12, ac.y + 8, 2, 2, '#30c0f0'); R(c, ac.x + 15, ac.y + 8, 2, 2, '#f0c020');
+    R(c, ac.x + 2, ac.y + 14, ac.w - 4, ac.h - 15, '#6a30b8'); R(c, ac.x + 8, ac.y + 20, 6, 4, '#181820');
+    R(c, ac.x, ac.y + ac.h, ac.w, 2, 'rgba(0,0,0,0.2)');
+    // beanbag
+    var bb = LAB.beanbag;
+    R(c, bb.x, bb.y + bb.h - 2, bb.w, 3, 'rgba(0,0,0,0.2)');
+    disc(c, bb.x + 13, bb.y + 10, 10, '#a83a3a'); disc(c, bb.x + 12, bb.y + 8, 7, '#d05050'); disc(c, bb.x + 10, bb.y + 6, 3, '#e87878');
+    R(c, bb.x + 8, bb.y + 4, 12, 7, '#303038'); R(c, bb.x + 9, bb.y + 5, 10, 5, '#3a6ae8'); R(c, bb.x + 7, bb.y + 11, 14, 3, '#a8a8b0');
+    R(c, bb.x + 10, bb.y + 6, 6, 1, '#e8f0ff'); R(c, bb.x + 10, bb.y + 8, 4, 1, '#e8f0ff');
+    // potted plants
+    LAB.plants.forEach(function (p) {
+      R(c, p.x + 3, p.y + 12, 10, 10, '#a85a3a'); R(c, p.x + 2, p.y + 12, 12, 2, '#c8784a'); R(c, p.x + 4, p.y + 21, 8, 1, '#7a3a20');
+      disc(c, p.x + 8, p.y + 7, 6, '#245a26'); disc(c, p.x + 5, p.y + 6, 3, '#4c9a3c'); disc(c, p.x + 11, p.y + 5, 3, '#4c9a3c'); disc(c, p.x + 8, p.y + 3, 3, '#7ac85a');
+    });
+    return cv;
+  }
+
+  function drawLabLive(c, t) {
+    var sc = LAB.screen, d = LAB.desk, rk = LAB.rack, i;
+    // wall TV: portfolio site mock-up (or "no signal")
+    var sx = sc.x + 2, sy = sc.y + 2, sw = sc.w - 4, sh = 32;
+    c.save(); c.beginPath(); c.rect(sx, sy, sw, sh); c.clip();
+    if (profile('website')) {
+      R(c, sx, sy, sw, sh, '#f4f4ee'); R(c, sx, sy, sw, 7, '#2a66b0');
+      R(c, sx + 2, sy + 2, 3, 3, '#ffffff'); R(c, sx + sw - 14, sy + 3, 4, 1, '#cfe0f8'); R(c, sx + sw - 8, sy + 3, 4, 1, '#cfe0f8');
+      drawText(c, 'MY WORK', sx + 5, sy + 9, '#303038');
+      var off = Math.floor(t * 8) % 16, cardCols = ['#e8a030', '#48a858', '#8a5ad0', '#e05050'];
+      for (i = -1; i < 5; i++) {
+        var cx = sx + 2 + i * 16 - off;
+        R(c, cx, sy + 19, 13, 10, cardCols[(i + 4 + Math.floor(t * 0.5)) % 4]); R(c, cx, sy + 27, 13, 2, '#ffffff');
+      }
+    } else {
+      R(c, sx, sy, sw, sh, '#203040');
+      var rr = rng(Math.floor(t * 12));
+      for (i = 0; i < 140; i++) R(c, sx + Math.floor(rr() * sw), sy + Math.floor(rr() * sh), 1, 1, rr() < 0.5 ? '#5a6a7a' : '#8a9aaa');
+      drawText(c, 'NO SIGNAL', sx + 1, sy + 12, '#ffffff');
+    }
+    c.restore();
+    // PC monitor: scrolling code + cursor
+    var px = d.x + 10, py = d.y - 14;
+    c.save(); c.beginPath(); c.rect(px, py, 22, 13); c.clip();
+    var codeCols = ['#7ad0ff', '#f0c060', '#a0e080', '#e080c0', '#d0d0d0'], cr = rng(5), scroll = Math.floor(t * 3) % 30;
+    var lines = [];
+    for (i = 0; i < 40; i++) lines.push([Math.floor(cr() * 4) * 2, 4 + Math.floor(cr() * 12), codeCols[Math.floor(cr() * codeCols.length)]]);
+    for (i = 0; i < 7; i++) {
+      var ln = lines[(i + scroll) % lines.length];
+      R(c, px + 1 + ln[0], py + 1 + i * 2, ln[1], 1, ln[2]);
+    }
+    if (Math.floor(t * 2) % 2) R(c, px + 2 + lines[(6 + scroll) % lines.length][1], py + 13, 2, 1, '#ffffff');
+    c.restore();
+    // clock with the real local time
+    var now = new Date(), hr = (now.getHours() % 12) + now.getMinutes() / 60, mn = now.getMinutes();
+    function hand(len, frac, col) {
+      var a = frac * Math.PI * 2 - Math.PI / 2;
+      for (var s = 1; s <= len; s++) R(c, Math.round(LAB.clock.cx + Math.cos(a) * s), Math.round(LAB.clock.cy + Math.sin(a) * s), 1, 1, col);
+    }
+    hand(5, mn / 60, '#3a3a48'); hand(3, hr / 12, '#c03030');
+    // server LEDs
+    for (i = 0; i < 8; i++) {
+      var ly = rk.y - 7 + i * 8;
+      R(c, rk.x + 4, ly, 2, 2, Math.floor(t * 5 + i * 7) % 4 ? '#40e070' : '#104020');
+      R(c, rk.x + 7, ly, 2, 2, Math.floor(t * 3 + i * 3) % 5 === 0 ? '#f0b030' : '#403010');
+    }
+    // mug steam
+    var mx = d.x + 5, my = d.y + 6;
+    for (i = 0; i < 2; i++) {
+      var ph = (t * 0.8 + i * 0.5) % 1;
+      R(c, mx + Math.round(Math.sin((ph + i) * 6) * 1.5), my - Math.round(ph * 9), 1, 1, 'rgba(255,255,255,' + (0.8 - ph * 0.8).toFixed(2) + ')');
+    }
+    // arcade attract screen
+    var ac = LAB.arcade, ax = ac.x + 3, ay = ac.y - 8;
+    var bx2 = ax + 2 + Math.floor((Math.sin(t * 2) * 0.5 + 0.5) * 11);
+    R(c, ax + 1, ay + 9, 4, 1, '#30f070'); R(c, bx2, ay + 3 + (Math.floor(t * 6) % 4), 2, 2, '#ffffff');
+    R(c, ax + 11, ay + 1, 3, 1, '#f04040'); R(c, ax + 5, ay + 1, 3, 1, '#f0c020');
+    // laptop terminal on the second desk
+    var cd = LAB.codeDesk, tx = cd.x + 14, ty = cd.y - 6, tl = Math.floor(t * 2.5) % 9;
+    var tcols = ['#80e080', '#d0d0d0', '#80e080', '#f0c060', '#d0d0d0', '#80e080'];
+    for (i = 0; i < Math.min(tl, 4); i++) { R(c, tx, ty + i * 2, 2, 1, '#60a0f0'); R(c, tx + 3, ty + i * 2, 4 + ((i * 5 + tl) % 8), 1, tcols[(i + Math.floor(t / 3.6)) % tcols.length]); }
+    if (tl >= 5) { R(c, tx + 10, ty + 8, 1, 1, '#40f070'); R(c, tx + 11, ty + 9, 1, 1, '#40f070'); R(c, tx + 12, ty + 8, 1, 1, '#40f070'); R(c, tx + 13, ty + 7, 1, 1, '#40f070'); }
+    else if (Math.floor(t * 4) % 2) R(c, tx, ty + 8, 2, 1, '#ffffff');
+    // coffee machine light + steam
+    var cf = LAB.coffee;
+    R(c, cf.x + 15, cf.y - 10, 1, 1, Math.floor(t * 1.5) % 2 ? '#40f070' : '#e03030');
+    for (i = 0; i < 2; i++) {
+      var cph = (t * 0.7 + i * 0.5) % 1;
+      R(c, cf.x + 10 + i + Math.round(Math.sin((cph + i) * 6)), cf.y - 4 - Math.round(cph * 8), 1, 1, 'rgba(255,255,255,' + (0.8 - cph * 0.8).toFixed(2) + ')');
+    }
+    // neon </> sign on the wainscot (flickers now and then)
+    var neonOn = !(Math.floor(t * 10) % 37 === 0), nc = neonOn ? '#40f0ff' : '#1a5060';
+    R(c, 184, 47, 26, 10, '#101820');
+    [[187, 51], [188, 50], [189, 49], [188, 52], [189, 53]].forEach(function (q) { R(c, q[0], q[1], 1, 1, nc); });
+    [[199, 48], [198, 50], [197, 52], [196, 54], [198, 49], [197, 51], [196, 53]].forEach(function (q) { R(c, q[0], q[1], 1, 1, '#f040c0'); });
+    [[206, 51], [205, 50], [204, 49], [205, 52], [204, 53]].forEach(function (q) { R(c, q[0], q[1], 1, 1, nc); });
+    if (neonOn) { c.fillStyle = 'rgba(64,240,255,0.12)'; c.fillRect(182, 45, 30, 14); }
+    // the bug that scurries around
+    var bgb = bugBox(t), bxp = bgb.x, byp = bgb.y, leg = Math.floor(t * 12) % 2;
+    R(c, bxp + 1, byp + 1, 4, 3, '#202020'); R(c, bxp + 2, byp, 2, 1, '#202020'); R(c, bxp + 2, byp + 1, 1, 1, '#e03030');
+    R(c, bxp, byp + 1 + leg, 1, 1, '#202020'); R(c, bxp + 5, byp + 2 - leg, 1, 1, '#202020'); R(c, bxp, byp + 3 - leg, 1, 1, '#202020'); R(c, bxp + 5, byp + 3 + leg - 1, 1, 1, '#202020');
+    // dock charger light
+    R(c, 118, 92, 4, 2, Math.floor(t * 2) % 2 ? '#80f8ff' : '#2a6a7a');
+  }
+
+  function bugBox(t) {
+    var a = LAB.bugArea, k = (t * 0.09) % 2, tri = k < 1 ? k : 2 - k;
+    return { x: Math.round(a.x + tri * (a.w - 6)), y: Math.round(a.y + a.h / 2 + Math.sin(t * 1.7) * (a.h / 2 - 3)), w: 6, h: 4 };
+  }
+  function labSolids() {
+    var L = LAB;
+    return L.walls.concat([{ x: L.shelf.x, y: 60, w: L.shelf.w, h: L.shelf.h - 46 }, L.desk, L.rack, L.kanban, L.codeDesk, L.coffee, L.mail, L.arcade, L.beanbag], L.plants);
+  }
+
   function grassTile(c, x, y, r) {
     R(c, x, y, 16, 16, '#7cc85c');
     for (var i = 0; i < 3; i++) {
@@ -515,7 +816,7 @@
       lights: false, emoteT: 0,
       line: null, queue: [], onDone: null, page: 0, pages: [], chars: 0, typeAcc: 0, lineT: 0, choice: 0,
       blinkT: 1.5, blinking: 0, talkT: 0, mouth: false, waveT: 0, wavePhase: 0,
-      player: null, hintT: 0, endT: 0, credT: 0,
+      player: null, hintT: 0, endT: 0, credT: 0, talks: 0, chatIdx: {}, labVisited: false, labRemarked: false, map: 'street', warp: null, pop: { text: cfg.location, t0: 0 },
       fly: { x: 30, y: 200 }, birds: [], birdT: 2, catBlink: 0, catT: 3
     };
     if (reduceMotion) { s.door = 1; s.robot.y = ROBOT_STOP; s.saj.y = SAJ_STOP; s.saj.dir = 'down'; }
@@ -536,6 +837,7 @@
       return;
     }
     S.line = S.queue.shift();
+    if (S.line.sfx === 'rimshot') { beep(196, 0.05, 0.04, 0.25); beep(147, 0.05, 0.04, 0.37); beep(1175, 0.18, 0.025, 0.5, 'triangle'); }
     var rows = wrap(S.line.text, 35);
     S.pages = [];
     for (var i = 0; i < rows.length; i += 2) S.pages.push(rows.slice(i, i + 2));
@@ -554,6 +856,48 @@
     if (cfg.link) ch.push({ label: cfg.linkLabel || 'MY WORK', act: openLink });
     ch.push({ label: 'BYE', act: sayBye });
     return { text: again ? 'Done looking around?' : cfg.question, choices: ch };
+  }
+  function pick(key) {
+    var pool = (cfg.chat && cfg.chat[key]) || [];
+    if (!pool.length) return [];
+    var i = S.chatIdx[key] || 0;
+    S.chatIdx[key] = i + 1;
+    var item = pool[i % pool.length];
+    return item && item.join ? item.slice() : [item];
+  }
+  function chatMenu(text) {
+    var ch = [
+      { label: 'ABOUT YOU', act: function () { topic('about'); } },
+      { label: 'TECH STACK', act: function () { topic('stack'); } },
+      { label: 'TELL A JOKE', act: function () { topic('jokes', true); } },
+      { label: 'FUN FACT', act: function () { topic('facts'); } }
+    ];
+    if (cfg.link) ch.push({ label: cfg.linkLabel || 'MY WORK', act: openLink });
+    ch.push({ label: 'KEEP EXPLORING', act: resumeRoam });
+    ch.push({ label: 'BYE', act: sayBye });
+    return { text: text, choices: ch };
+  }
+  function topic(key, joke) {
+    var lines = pick(key).map(function (l) { var o = asLine(l), c2 = {}; for (var k in o) c2[k] = o[k]; return c2; });
+    if (joke && lines.length) {
+      lines[lines.length - 1].pose = 'wave';
+      lines[lines.length - 1].sfx = 'rimshot';
+    }
+    var after = ['Anything else?', 'What else do you want to know?', 'Ask me more!'][(S.talks + (S.chatIdx[key] || 0)) % 3];
+    startTalk(lines.concat([chatMenu(after)]));
+  }
+  function startChat() {
+    S.talks++;
+    var lines = [];
+    var g = S.talks === 1 ? 'Oh, you came back to talk to me!' : pick('greetings')[0] || 'Hi again!';
+    lines.push({ text: g, pose: S.talks === 1 ? 'wave' : undefined });
+    if (S.labVisited && !S.labRemarked) {
+      S.labRemarked = true;
+      lines.push('You went inside my lab! Did you find my GitHub on the computer?');
+    }
+    if (S.talks === 6) lines.push({ text: 'You really like chatting, huh? Me too!', pose: 'wave' });
+    lines.push(chatMenu('What do you want to know?'));
+    startTalk(lines);
   }
   function startMainTalk() {
     var lines = cfg.lines.slice();
@@ -597,7 +941,7 @@
   function advance() {
     if (!S || S.phase === 'closing') return;
     if (S.phase === 'intro' || S.phase === 'emote') { arriveAll(); startMainTalk(); return; }
-    if (S.phase === 'roam') { interact(); return; }
+    if (S.phase === 'roam') { if (!S.warp) interact(); return; }
     if (S.phase === 'ending') return;
     if (S.phase === 'credits') { if (S.credT > 0.6) close(); return; }
     if (S.phase !== 'talk' || !S.line) return;
@@ -614,7 +958,49 @@
   function catBox() { return { x: CAT.x, y: CAT.y, w: 11, h: 11 }; }
   function treeBoxes() { return TREES.map(function (p) { return { x: p[0] + 4, y: p[1] + 12, w: 24, h: 25 }; }); }
   function solids() {
-    return [BUILDING, SIGNPOST, CARS[0], CARS[1], robotBox(), sajBox(), catBox()].concat(treeBoxes());
+    if (S.map === 'lab') return labSolids();
+    return BUILDING_PARTS.concat([SIGNPOST, CARS[0], CARS[1], robotBox(), sajBox(), catBox()], treeBoxes());
+  }
+  function profile(k) {
+    var pr = cfg.profiles || {};
+    if (k === 'website') return pr.website || cfg.link || (cfg.credits && cfg.credits.website) || '';
+    if (k === 'email') return pr.email || (cfg.credits && cfg.credits.email) || '';
+    return pr[k] || '';
+  }
+  function openUrl(url) {
+    if (!/^(https?:|mailto:)/i.test(url)) url = 'https://' + url;
+    try { win.open(url, '_blank', 'noopener'); } catch (e) { /* ignore */ }
+  }
+  function linkLine(key, intro, empty) {
+    var url = profile(key);
+    if (!url || (url.join && !url.length)) return { text: empty, speaker: '' };
+    if (key === 'email') {
+      var list = (url.join ? url : String(url).split(/[,;\s]+/)).filter(Boolean).map(function (m) { return m.replace(/^mailto:/i, ''); });
+      var ch = list.map(function (m, i) {
+        return { label: list.length > 1 ? 'EMAIL ' + (i + 1) : 'WRITE', act: function () { openUrl('mailto:' + m); resumeRoam(); } };
+      });
+      ch.push({ label: 'BACK', act: resumeRoam });
+      return { text: intro + ' ' + list.join(' or '), speaker: '', choices: ch };
+    }
+    var shown = url.replace(/^(https?:\/\/|mailto:)/i, '').replace(/^www\./, '').replace(/\/$/, '');
+    return { text: intro + ' ' + shown, speaker: '', choices: [
+      { label: key === 'email' ? 'WRITE' : 'OPEN', act: function () { openUrl(url); resumeRoam(); } },
+      { label: 'BACK', act: resumeRoam }
+    ] };
+  }
+  function warp(fn) { if (!S.warp) { S.warp = { t: 0, fn: fn, done: false }; beep(330, 0.08, 0.04); beep(247, 0.12, 0.04, 0.07); } }
+  function enterLab() {
+    warp(function () {
+      if (!labCache) labCache = buildLab();
+      S.map = 'lab'; S.labVisited = true; S.player.x = 112; S.player.y = 270; S.player.dir = 'up';
+      S.pop = { text: labName(), t0: S.t }; S.hintT = 0;
+    });
+  }
+  function exitLab() {
+    warp(function () {
+      S.map = 'street'; S.player.x = 114; S.player.y = 78; S.player.dir = 'down';
+      S.pop = { text: cfg.location, t0: S.t };
+    });
   }
   function feet(p, x, y) { return { x: x + 3, y: y + 18, w: 10, h: 6 }; }
   function blocked(p, x, y) {
@@ -628,17 +1014,41 @@
     var p = S.player, d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[p.dir];
     var probe = { x: p.x + 8 + d[0] * 10 - 2, y: p.y + 21 + d[1] * 10 - 2, w: 4, h: 4 };
     function near(b) { return hit(probe, { x: b.x - 2, y: b.y - 2, w: b.w + 4, h: b.h + 4 }); }
+    function back(t) { startTalk([{ text: t, speaker: '' }], resumeRoam); }
+    if (S.map === 'lab') {
+      var L = LAB, who = cfg.name;
+      function say(ln) { startTalk([ln], ln.choices ? null : resumeRoam); }
+      if (near(L.desk)) { say(linkLine('github', who + "'s computer. GitHub is open:", who + "'s computer. Lots of code, no GitHub link yet.")); return; }
+      if (near({ x: L.screen.x, y: 0, w: L.screen.w, h: 72 })) { say(linkLine('website', 'The big screen shows the portfolio:', 'The big screen says NO SIGNAL.')); return; }
+      if (near({ x: L.board.x, y: 0, w: L.board.w, h: 72 })) { say(linkLine('linkedin', 'A profile card is pinned here. LinkedIn:', 'A cork board with sticky notes. "Ship it!"')); return; }
+      if (near(L.mail)) { say(linkLine('email', 'A mail tray. Write to ' + who + ' at:', 'A mail tray. Nothing but robot magazines.')); return; }
+      if (near({ x: L.clock.cx - 7, y: 0, w: 14, h: 50 })) {
+        var nw = new Date(), h12 = nw.getHours() % 12 || 12, mm = ('0' + nw.getMinutes()).slice(-2);
+        back('The clock says ' + h12 + ':' + mm + (nw.getHours() < 12 ? ' AM.' : ' PM.')); return;
+      }
+      if (near(L.shelf)) { back('Clean Code, JavaScript, algorithms, design patterns... and one about cats.'); return; }
+      if (near(L.rack)) { back('A home server running CI, Docker and a database. It hums happily.'); return; }
+      if (near(bugBox(S.t))) { beep(1200, 0.04, 0.03); back('A wild BUG appeared! ...it ran away. Classic.'); return; }
+      if (near(L.kanban)) { back('TODO: fix bugs. DOING: drink coffee. DONE: build this app!'); return; }
+      if (near(L.codeDesk)) { back('A laptop running tests: 128 passed, 0 failed. The rubber duck helped.'); return; }
+      if (near(L.coffee)) { back('A coffee machine. It turns coffee into code.'); return; }
+      if (near(L.arcade)) { back('An arcade machine. HIGH SCORE: ' + cfg.name.toUpperCase() + ' - 999999.'); return; }
+      if (near(L.beanbag)) { back('A beanbag and a laptop with 47 tabs of docs open.'); return; }
+      if (near(L.dock)) { back("VEERA's charging dock. Empty - she's out on the street!"); return; }
+      for (var pi = 0; pi < L.plants.length; pi++) if (near(L.plants[pi])) { back('A happy little plant. Someone waters it.'); return; }
+      return;
+    }
     if (near(sajBox())) {
       S.saj.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[p.dir];
       exclaim();
-      startTalk([questionLine(true)]);
+      startChat();
       return;
     }
     if (near(robotBox())) { startTalk([{ text: 'Beep boop! *happy headlight blink*', speaker: 'VEERA', lights: 'blink' }], resumeRoam); return; }
     if (near(catBox())) { startTalk([{ text: 'Meow. (It ignores you completely.)', speaker: 'CAT' }], resumeRoam); return; }
     if (near(SIGNPOST)) { startTalk([{ text: cfg.location + '. Home of ' + cfg.name.toUpperCase() + "'S LAB.", speaker: '' }], resumeRoam); return; }
     if (near(CARS[0]) || near(CARS[1])) { startTalk([{ text: 'Just a parked car. Not a robot. Boring.', speaker: '' }], resumeRoam); return; }
-    if (near(BUILDING)) { startTalk([{ text: 'The lab is locked. Top secret robots inside!', speaker: '' }], resumeRoam); return; }
+    for (var bi = 0; bi < BUILDING_PARTS.length; bi++) if (near(BUILDING_PARTS[bi])) { back(labName() + '. The garage is open - walk in!'); return; }
     var trees = treeBoxes();
     for (var i = 0; i < trees.length; i++) if (near(trees[i])) { startTalk([{ text: 'A big shady tree. Very relaxing.', speaker: '' }], resumeRoam); return; }
   }
@@ -678,6 +1088,10 @@
         S.waveT += dt;
         if (S.waveT > 0.2) { S.waveT = 0; S.wavePhase = 1 - S.wavePhase; }
       }
+    } else if (ph === 'roam' && S.warp) {
+      S.warp.t += dt;
+      if (S.warp.t >= 0.25 && !S.warp.done) { S.warp.done = true; S.warp.fn(); }
+      if (S.warp.t >= 0.5) S.warp = null;
     } else if (ph === 'roam') {
       S.hintT += dt;
       var p = S.player, dx = 0, dy = 0;
@@ -689,6 +1103,9 @@
         if (dx && !blocked(p, p.x + dx * sp, p.y)) p.x += dx * sp;
         if (dy && !blocked(p, p.x, p.y + dy * sp)) p.y += dy * sp;
         p.walkT += dt;
+        var ft = feet(p, p.x, p.y);
+        if (S.map === 'street' && ft.y < 76 && ft.x >= GARAGE.x && ft.x + ft.w <= GARAGE.x + GARAGE.w) enterLab();
+        else if (S.map === 'lab' && ft.y + ft.h > 302) exitLab();
       }
     } else if (ph === 'ending') {
       S.endT += dt;
@@ -827,6 +1244,13 @@
     if (ph === 'credits' || (ph === 'closing' && S.credT > 0)) {
       drawCredits(c);
     } else {
+      if (S.map === 'lab') {
+        c.drawImage(labCache, 0, 0);
+        drawLabLive(c, t);
+        var lp = S.player, lpx = Math.round(lp.x), lpy = Math.round(lp.y), lst = lp.moving ? Math.floor(lp.walkT * 8) % 4 : 0;
+        shadowEll(c, lpx + 8, lpy + 24, 6, 1);
+        c.drawImage(charSprite('you', lp.dir, lp.moving ? ['a', 'stand', 'b', 'stand'][lst] : 'stand', 0, 0, 0, 0), lpx, lpy - (lst % 2));
+      } else {
       if (!bgCache) bgCache = buildMap();
       c.drawImage(bgCache, 0, 0);
 
@@ -924,23 +1348,30 @@
         R(c, ex + 4, ey + 2, 2, 5, '#e03030'); R(c, ex + 4, ey + 8, 2, 2, '#e03030');
       }
 
+      } // end street
+
       // location pop-up
-      if (S.openT < 3.4) {
-        var lt = S.openT, slide = lt < 0.5 ? (0.5 - lt) / 0.5 : lt > 2.9 ? (lt - 2.9) / 0.5 : 0;
-        var lw = textWidth(cfg.location) + 20, ly = Math.round(4 - slide * 28);
+      if (S.pop && S.t - S.pop.t0 < 3.4) {
+        var lt = S.t - S.pop.t0, slide = lt < 0.5 ? (0.5 - lt) / 0.5 : lt > 2.9 ? (lt - 2.9) / 0.5 : 0;
+        var lw = textWidth(S.pop.text) + 20, ly = Math.round(4 - slide * 28);
         panel(c, 4, ly, lw, 20, '#3a2614', '#e8d0a0');
         R(c, 7, ly + 3, lw - 6, 1, '#f8e8c0');
-        drawText(c, cfg.location, 14, ly + 6, '#3a2614');
+        drawText(c, S.pop.text, 14, ly + 6, '#3a2614');
       }
 
       // explore hint
-      if (ph === 'roam' && S.hintT < 5) {
-        var hint1 = 'ARROWS / D-PAD: WALK', hint2 = 'A: TALK   EXIT: LEAVE', hw = textWidth(hint2) + 20;
-        panel(c, (W - hw) >> 1, 262, hw, 32, '#303848', '#f8f8f8');
-        centerText(c, hint1, 268, '#404048'); centerText(c, hint2, 280, '#404048');
+      if (ph === 'roam' && S.hintT < 5 && !S.warp) {
+        var hint1 = 'ARROWS / D-PAD: WALK', hint2 = 'A: TALK   EXIT: LEAVE', hint3 = S.map === 'lab' ? 'DOOR MAT (BOTTOM): GO OUT' : 'TIP: WALK INTO THE LAB!', hw = textWidth(hint3) + 20;
+        panel(c, (W - hw) >> 1, 250, hw, 44, '#303848', '#f8f8f8');
+        centerText(c, hint1, 256, '#404048'); centerText(c, hint2, 268, '#404048'); centerText(c, hint3, 280, '#e05050');
       }
 
       if (ph === 'talk' && S.line) drawDialog(c);
+    }
+
+    if (S.warp) {
+      var wf = Math.ceil((1 - Math.abs(S.warp.t - 0.25) / 0.25) * 4) / 4;
+      if (wf > 0) { c.fillStyle = 'rgba(0,0,0,' + wf + ')'; c.fillRect(0, 0, W, H); }
     }
 
     // soft-key bar
@@ -1186,9 +1617,9 @@
     if (!opts) return cfg;
     for (var k in opts) {
       if (!Object.prototype.hasOwnProperty.call(opts, k)) continue;
-      if (k === 'credits' && opts.credits && typeof opts.credits === 'object') {
-        cfg.credits = cfg.credits || {};
-        for (var ck in opts.credits) if (Object.prototype.hasOwnProperty.call(opts.credits, ck)) cfg.credits[ck] = opts.credits[ck];
+      if ((k === 'credits' || k === 'profiles' || k === 'chat') && opts[k] && typeof opts[k] === 'object') {
+        cfg[k] = cfg[k] || {};
+        for (var ck in opts[k]) if (Object.prototype.hasOwnProperty.call(opts[k], ck)) cfg[k][ck] = opts[k][ck];
       } else cfg[k] = opts[k];
     }
     if ('listen' in opts) listen(!!opts.listen);
@@ -1206,7 +1637,8 @@
     // internal: used by the automated tests
     _state: function () {
       return S && { phase: S.phase, line: S.line && S.line.text, choice: S.choice, choices: S.line && S.line.choices && S.line.choices.map(function (c) { return c.label; }),
-        player: S.player && { x: S.player.x, y: S.player.y, dir: S.player.dir }, robotY: S.robot.y, riding: S.riding, tod: S.tod };
-    }
+        player: S.player && { x: S.player.x, y: S.player.y, dir: S.player.dir }, robotY: S.robot.y, riding: S.riding, tod: S.tod, map: S.map };
+    },
+    _teleport: function (x, y, dir) { if (S && S.player) { S.player.x = x; S.player.y = y; S.player.dir = dir || S.player.dir; } }
   };
 });

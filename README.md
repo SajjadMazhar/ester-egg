@@ -6,6 +6,7 @@ A retro handheld-RPG style easter egg for any web app, shown on a little Java-ph
 - VEERA drives out of SAJJAD'S LAB garage while Sajjad walks up a tree-lined street.
 - A "!" pops over his head, and a classic dialog box types out who made the app.
 - Viewers can then **explore the street**: walk around and talk to Sajjad, VEERA, the cat and the sign.
+- They can also **walk into SAJJAD'S LAB** to find his GitHub, LinkedIn, portfolio and email.
 - At the end Sajjad hops onto VEERA, they drive off, and a **credits card** rolls.
 
 It has no dependencies and no image files. All the art and the chiptune music are generated in code.
@@ -30,11 +31,23 @@ It has no dependencies and no image files. All the art and the chiptune music ar
 ## What happens
 1. A "CREATOR'S STREET" sign slides in, the garage opens, and VEERA drives out. Sajjad walks up, and a "!" pops over his head.
 2. The opening lines play, then Sajjad asks **"Want to look around?"**:
-   - **EXPLORE:** walk freely. Press A next to Sajjad, VEERA, the cat, the signpost, the cars, the trees or the lab to talk to them. Talk to Sajjad again to leave.
+   - **EXPLORE:** walk freely. Press A next to Sajjad, VEERA, the cat, the signpost, the cars, the trees or the lab to talk to them.
+     - **Talking to Sajjad** opens a chat menu: ABOUT YOU, TECH STACK, TELL A JOKE, FUN FACT, KEEP EXPLORING and BYE. Each topic has several answers that rotate, his greeting changes every visit, and he remembers if you've been inside the lab.
+     - Walk up into the open garage to **enter the lab**, and step on the door mat to go back outside.
    - **MY WORK:** only shown if you set `link`. Opens that URL in a new tab.
    - **BYE:** Sajjad says goodbye and waves, hops onto VEERA, and they drive off. Then the credits card shows.
-3. Birds fly over, a cat sits and blinks, and VEERA's LiDAR sends out scan pulses.
-4. The scene follows the viewer's local time: day, evening tint, or night with lit windows and brighter headlights.
+3. **Inside the lab**, each item opens a link (OPEN / BACK):
+
+   | Item | Opens |
+   | --- | --- |
+   | Desk PC | GitHub |
+   | Wall TV | Portfolio website |
+   | Cork board | LinkedIn |
+   | Mail tray | Email (one choice per address) |
+
+   Everything else has a line when you press A: the bookshelf of coding books, the wall clock (it shows the real time), the coffee machine, the kanban board, a second desk with a laptop running tests and a rubber duck, the home server, a bug scurrying across the floor, VEERA's dock, the arcade cabinet, the beanbag with a laptop, and the plants. A neon `</>` sign glows on the wall. Items with no link set show a fallback line instead.
+4. Birds fly over, a cat sits and blinks, and VEERA's LiDAR sends out scan pulses.
+5. The scene follows the viewer's local time: day, evening tint, or night with lit windows and brighter headlights.
 
 ## Install
 
@@ -66,6 +79,19 @@ CreatorEgg.config({
   goodbye: { text: 'Thanks for using my app. Bye!', pose: 'wave' },
   link: 'https://your-site.example',   // optional: adds a "MY WORK" choice
   linkLabel: 'MY WORK',
+  chat: {                         // Sajjad's chat topics; each list you pass replaces that list (entry: string or array of lines)
+    greetings: ['Hey again! What can I do for you?'],
+    about: [["I'm Sajjad, a software developer.", 'I like turning ideas into apps.']],
+    stack: [['Mostly JavaScript and TypeScript.']],
+    jokes: [['Why do programmers prefer dark mode?', 'Because light attracts bugs!']],
+    facts: ['This whole game is one JavaScript file.']
+  },
+  profiles: {                     // links found inside the lab
+    github: 'https://github.com/SajjadMazhar',
+    linkedin: 'https://www.linkedin.com/in/sajjadmazhar',
+    website: 'https://sajjadmazhar.github.io/portfolio_v2.0/',
+    email: ['sajjadmazharjr@gmail.com', 'mazharsajjad686@gmail.com']  // string or array
+  },
   credits: {                      // credits card (empty fields are hidden)
     role: 'Creator & Developer',
     app: 'My Application',
@@ -97,5 +123,5 @@ Dialog text uses a built-in pixel font (ASCII only), 35 characters per row and 2
 
 ## Tests
 ```sh
-npm test        # runs test/test.html in headless Chrome (22 checks)
+npm test        # runs test/test.html in headless Chrome (39 checks)
 ```

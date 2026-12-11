@@ -19,6 +19,25 @@ declare namespace CreatorEgg {
     email?: string;
   }
 
+  interface Profiles {
+    github?: string;
+    linkedin?: string;
+    website?: string;
+    /** One address, or several (array or comma-separated). */
+    email?: string | string[];
+  }
+
+  /** One answer: a single line, or several lines shown in a row. */
+  type ChatEntry = string | Line | Array<string | Line>;
+
+  interface Chat {
+    greetings?: string[];
+    about?: ChatEntry[];
+    stack?: ChatEntry[];
+    jokes?: ChatEntry[];
+    facts?: ChatEntry[];
+  }
+
   interface Options {
     /** Word to type before pressing Space (desktop trigger). Default 'sajjad'. */
     secret?: string;
@@ -36,6 +55,10 @@ declare namespace CreatorEgg {
     link?: string;
     /** Label for the link choice. Default 'MY WORK'. */
     linkLabel?: string;
+    /** What Sajjad says in the chat menu while exploring. Each list rotates. */
+    chat?: Chat;
+    /** Links found inside the lab (PC = github, wall TV = website, cork board = linkedin, mail tray = email). Merged with the current values. */
+    profiles?: Profiles;
     /** Credits card fields (merged with the current values). */
     credits?: Credits;
     /** Scene lighting. 'auto' uses the viewer's local time. */
