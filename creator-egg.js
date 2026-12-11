@@ -41,6 +41,17 @@
     ],
     question: 'Want to look around?',          // null/'' skips the choice + explore mode
     goodbye: { text: 'Thanks for using my app. Bye!', pose: 'wave' },
+    // what VEERA "says" when you talk to her (robot-speak; lines with speaker '' are narration)
+    veera: [
+      ['Vee-ra! Vee-RAAA!'],
+      ['Beep? Beep beep!', 'Boop-boop... bee-DOO!'],
+      ['Bzzzt... bip bip bip!', { text: '(VEERA spins her LiDAR. She looks proud.)', speaker: '' }],
+      ['Vee... vee... VEERA!', 'Bip!'],
+      ['Wrrrr... beep-boop? Boop!'],
+      ['Vee-ra vee-ra! Bee-bee-BOOP!', { text: '(Translation: probably "hello, human".)', speaker: '' }],
+      ['Bip... bip... bip...', { text: "(She's scanning you. You passed!)", speaker: '' }],
+      ['Bwee-oop! Vee-RA-ra!', 'Bip bip!']
+    ],
     // what Sajjad says when you walk up and talk to him while exploring
     chat: {
       greetings: ['Hey again! What can I do for you?', "Oh hi! You're still here? Nice!", 'Welcome back, explorer!',
@@ -738,7 +749,14 @@
     tone(a, freq, dur, vol || 0.04, type, a.currentTime + (delay || 0));
   }
   function jingle() { [523, 659, 784, 1047].forEach(function (f, i) { beep(f, 0.12, 0.05, i * 0.09); }); }
-  function blip() { beep(620 + Math.random() * 80, 0.03, 0.025); }
+  function blip() {
+    if (S && S.line && S.line.speaker === 'VEERA') {
+      var robo = [988, 1175, 1319, 1568, 880];
+      beep(robo[Math.floor(Math.random() * robo.length)], 0.04, 0.02, 0, 'square');
+      return;
+    }
+    beep(620 + Math.random() * 80, 0.03, 0.025);
+  }
   function exclaim() { beep(988, 0.08, 0.05); beep(1319, 0.14, 0.05, 0.08); }
 
   // original 32-step chiptune loop (MIDI note numbers, 0 = rest)
@@ -885,6 +903,20 @@
     }
     var after = ['Anything else?', 'What else do you want to know?', 'Ask me more!'][(S.talks + (S.chatIdx[key] || 0)) % 3];
     startTalk(lines.concat([chatMenu(after)]));
+  }
+  function talkVeera() {
+    S.veeraTalks = (S.veeraTalks || 0) + 1;
+    var pool = cfg.veera && cfg.veera.length ? cfg.veera : [['Beep boop!']];
+    var entry = pool[(S.veeraTalks - 1) % pool.length];
+    var lines = (entry && entry.join ? entry : [entry]).map(function (l) {
+      var o = typeof l === 'string' ? { text: l } : l, c2 = { speaker: 'VEERA', lights: 'blink' };
+      for (var k in o) c2[k] = o[k];
+      if (c2.speaker !== 'VEERA') delete c2.lights;
+      return c2;
+    });
+    if (S.veeraTalks === 5) lines.push({ text: '(She revs her tracks at you. Rude, but friendly.)', speaker: '' });
+    beep(1319, 0.05, 0.03); beep(1760, 0.07, 0.03, 0.07);
+    startTalk(lines, resumeRoam);
   }
   function startChat() {
     S.talks++;
@@ -1044,7 +1076,7 @@
       startChat();
       return;
     }
-    if (near(robotBox())) { startTalk([{ text: 'Beep boop! *happy headlight blink*', speaker: 'VEERA', lights: 'blink' }], resumeRoam); return; }
+    if (near(robotBox())) { talkVeera(); return; }
     if (near(catBox())) { startTalk([{ text: 'Meow. (It ignores you completely.)', speaker: 'CAT' }], resumeRoam); return; }
     if (near(SIGNPOST)) { startTalk([{ text: cfg.location + '. Home of ' + cfg.name.toUpperCase() + "'S LAB.", speaker: '' }], resumeRoam); return; }
     if (near(CARS[0]) || near(CARS[1])) { startTalk([{ text: 'Just a parked car. Not a robot. Boring.', speaker: '' }], resumeRoam); return; }
@@ -1276,7 +1308,8 @@
         c.save();
         c.beginPath(); c.rect(g.x, g.y, g.w, g.h + 2); c.rect(0, g.y + g.h, W, H); c.clip();
         shadowEll(c, rx + 16, ry + 37, 15, 2);
-        c.drawImage(robotSprite(Math.floor(S.tread) % 2, S.lights ? 1 : 0), rx, ry);
+        var wig = S.phase === 'talk' && S.line && S.line.speaker === 'VEERA' && S.chars < pageText().length ? Math.floor(S.t * 14) % 2 : 0;
+        c.drawImage(robotSprite(Math.floor(S.tread) % 2, S.lights ? 1 : 0), rx + wig, ry);
         if (S.riding) c.drawImage(charSprite('saj', 'down', 'stand', 0, 0, 0, 0), 0, 0, 16, 13, rx + 8, ry - 2, 16, 13);
         c.restore();
       } });

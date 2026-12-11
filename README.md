@@ -32,6 +32,7 @@ It has no dependencies and no image files. All the art and the chiptune music ar
 1. A "CREATOR'S STREET" sign slides in, the garage opens, and VEERA drives out. Sajjad walks up, and a "!" pops over his head.
 2. The opening lines play, then Sajjad asks **"Want to look around?"**:
    - **EXPLORE:** walk freely. Press A next to Sajjad, VEERA, the cat, the signpost, the cars, the trees or the lab to talk to them.
+     - **Talking to VEERA** gets robot-speak ("Vee-ra! Vee-RAAA!", "Beep? Beep beep!") with her own beepy voice, blinking headlights and a little wiggle. Her lines rotate, and some come with a narrator's guess at what she means.
      - **Talking to Sajjad** opens a chat menu: ABOUT YOU, TECH STACK, TELL A JOKE, FUN FACT, KEEP EXPLORING and BYE. Each topic has several answers that rotate, his greeting changes every visit, and he remembers if you've been inside the lab.
      - Walk up into the open garage to **enter the lab**, and step on the door mat to go back outside.
    - **MY WORK:** only shown if you set `link`. Opens that URL in a new tab.
@@ -79,6 +80,10 @@ CreatorEgg.config({
   goodbye: { text: 'Thanks for using my app. Bye!', pose: 'wave' },
   link: 'https://your-site.example',   // optional: adds a "MY WORK" choice
   linkLabel: 'MY WORK',
+  veera: [                        // VEERA's robot-speak; each entry: a string or array of lines
+    ['Vee-ra! Vee-RAAA!'],
+    ['Bip... bip...', { text: '(She is scanning you.)', speaker: '' }]   // speaker '' = narration
+  ],
   chat: {                         // Sajjad's chat topics; each list you pass replaces that list (entry: string or array of lines)
     greetings: ['Hey again! What can I do for you?'],
     about: [["I'm Sajjad, a software developer.", 'I like turning ideas into apps.']],
@@ -123,5 +128,5 @@ Dialog text uses a built-in pixel font (ASCII only), 35 characters per row and 2
 
 ## Tests
 ```sh
-npm test        # runs test/test.html in headless Chrome (39 checks)
+npm test        # runs test/test.html in headless Chrome (41 checks)
 ```

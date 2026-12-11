@@ -80,9 +80,13 @@
     key('ArrowRight'); pump(0.15); key('ArrowRight', 'keyup');
     key('ArrowUp'); pump(1.5); key('ArrowUp', 'keyup');
     next();
-    check('A in front of VEERA starts her line', st().phase === 'talk' && /Beep boop/.test(st().line));
+    check('A in front of VEERA starts her line', st().phase === 'talk' && /Vee-ra! Vee-RAAA!/.test(st().line));
     finishLine();
     check('after the line we are back exploring', st().phase === 'roam');
+    next();
+    check('VEERA says something new next time', /Beep\? Beep beep!/.test(st().line));
+    finishLine(); finishLine();
+    check('multi-line VEERA chat ends back in roam', st().phase === 'roam');
     var SAJ = { x: 88, y: 135 };   // where Sajjad stands
     // talk to Sajjad: walk back next to him
     CreatorEgg._teleport(SAJ.x + 18, SAJ.y, 'left'); pump(0.05); next();

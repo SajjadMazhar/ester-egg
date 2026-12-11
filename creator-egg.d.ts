@@ -55,6 +55,8 @@ declare namespace CreatorEgg {
     link?: string;
     /** Label for the link choice. Default 'MY WORK'. */
     linkLabel?: string;
+    /** What VEERA says when you talk to her (rotates). Lines with speaker '' are narration. */
+    veera?: ChatEntry[];
     /** What Sajjad says in the chat menu while exploring. Each list rotates. */
     chat?: Chat;
     /** Links found inside the lab (PC = github, wall TV = website, cork board = linkedin, mail tray = email). Merged with the current values. */
