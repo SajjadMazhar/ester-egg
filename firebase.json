@@ -1,0 +1,9 @@
+{
+  "hosting": {
+    "public": "dist",
+    "predeploy": [
+      "rm -rf \"$PROJECT_DIR/dist\" && mkdir -p \"$PROJECT_DIR/dist\" && cp \"$PROJECT_DIR/demo.html\" \"$PROJECT_DIR/dist/index.html\" && cp \"$PROJECT_DIR/creator-egg.js\" \"$PROJECT_DIR/dist/\""
+    ],
+    "headers": [{ "source": "**/*.js", "headers": [{ "key": "Cache-Control", "value": "max-age=3600" }] }]
+  }
+}
