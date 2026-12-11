@@ -3,21 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Creator Easter Egg — Demo</title>
+  <title>Creator Easter Egg - Demo</title>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 640px; margin: 60px auto; padding: 0 20px; color: #222; }
     kbd { background: #eee; border: 1px solid #bbb; border-bottom-width: 2px; border-radius: 4px; padding: 1px 6px; font-family: monospace; }
     button { font-size: 16px; padding: 8px 16px; cursor: pointer; }
     input { font-size: 16px; padding: 6px; width: 100%; box-sizing: border-box; }
+    h1[data-creator-egg] { cursor: default; user-select: none; -webkit-user-select: none; }
   </style>
 </head>
 <body>
-  <h1>My Application</h1>
-  <p>Hidden easter egg: type <kbd>s</kbd><kbd>a</kbd><kbd>j</kbd><kbd>j</kbd><kbd>a</kbd><kbd>d</kbd> then press <kbd>Space</kbd> anywhere on the page.</p>
+  <h1 data-creator-egg>My Application</h1>
+  <p><b>Desktop:</b> type <kbd>s</kbd><kbd>a</kbd><kbd>j</kbd><kbd>j</kbd><kbd>a</kbd><kbd>d</kbd> then press <kbd>Space</kbd> anywhere on the page.</p>
+  <p><b>Phone / tablet:</b> tap the "My Application" title 7 times quickly, or long-press it.</p>
   <p><button onclick="showCreatorEgg()">Or open it with showCreatorEgg()</button></p>
   <p>Typing inside a text field does <em>not</em> trigger it:</p>
   <input placeholder="try typing sajjad + space here">
 
   <script src="creator-egg.js"></script>
+  <script>
+    CreatorEgg.config({
+      credits: { app: 'My Application', version: '1.0.0' }
+      // link: 'https://your-portfolio.example',   // adds a "MY WORK" choice
+    });
+  </script>
 </body>
 </html>
